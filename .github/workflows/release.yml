@@ -1,6 +1,7 @@
-name: Release plugin
+name: Publish plugin
 on:
   push:
+    branches: [ main ]
     tags: [ 'v*' ]
   workflow_dispatch:
 permissions:
@@ -18,4 +19,7 @@ jobs:
         run: cd publish && zip -r ../JellyfinArchiveStrm.zip .
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: latest
+          name: Latest build
+          make_latest: true
           files: JellyfinArchiveStrm.zip
