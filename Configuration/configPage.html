@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head><title>Archive.org STRM</title></head>
+<body>
+<div id="ArchiveStrmConfigPage" data-role="page" class="page type-interior pluginConfigurationPage">
+<div data-role="content"><div class="content-primary">
+<form id="archiveStrmForm">
+    <div class="inputContainer">
+        <label class="inputLabel" for="OutputRoot">Output folder</label>
+        <input id="OutputRoot" name="OutputRoot" type="text" is="emby-input" required />
+        <div class="fieldDescription">Creates Movies/, TV/ and Music/ subfolders here.</div>
+    </div>
+    <div class="inputContainer">
+        <label class="inputLabel" for="MaxItemsPerType">Maximum archive.org items per media type</label>
+        <input id="MaxItemsPerType" name="MaxItemsPerType" type="number" min="1" max="1000" is="emby-input" />
+    </div>
+    <div class="checkboxContainer"><label><input id="EnableMovies" type="checkbox" is="emby-checkbox" /><span>Add movies</span></label></div>
+    <div class="checkboxContainer"><label><input id="EnableTv" type="checkbox" is="emby-checkbox" /><span>Add TV shows</span></label></div>
+    <div class="checkboxContainer"><label><input id="EnableMusic" type="checkbox" is="emby-checkbox" /><span>Add music</span></label></div>
+    <div class="checkboxContainer"><label><input id="OverwriteExisting" type="checkbox" is="emby-checkbox" /><span>Overwrite existing STRM files</span></label></div>
+    <button is="emby-button" type="submit" class="raised button-submit block"><span>Save</span></button>
+</form>
+</div></div></div>
+<script>
+var pluginId = 'c4d8e2a1-7b3f-4a6c-9e5d-1f0b8a2c6d7e';
+document.querySelector('#archiveStrmForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+        config.OutputRoot = document.querySelector('#OutputRoot').value;
+        config.MaxItemsPerType = parseInt(document.querySelector('#MaxItemsPerType').value, 10) || 100;
+        config.EnableMovies = document.querySelector('#EnableMovies').checked;
+        config.EnableTv = document.querySelector('#EnableTv').checked;
+        config.EnableMusic = document.querySelector('#EnableMusic').checked;
+        config.OverwriteExisting = document.querySelector('#OverwriteExisting').checked;
+        ApiClient.updatePluginConfiguration(pluginId, config).then(Dashboard.processPluginConfigurationUpdateResult);
+    });
+    return false;
+});
+document.querySelector('#ArchiveStrmConfigPage').addEventListener('pageshow', function () {
+    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+        document.querySelector('#OutputRoot').value = config.OutputRoot || '';
+        document.querySelector('#MaxItemsPerType').value = config.MaxItemsPerType || 100;
+        document.querySelector('#EnableMovies').checked = !!config.EnableMovies;
+        document.querySelector('#EnableTv').checked = !!config.EnableTv;
+        document.querySelector('#EnableMusic').checked = !!config.EnableMusic;
+        document.querySelector('#OverwriteExisting').checked = !!config.OverwriteExisting;
+    });
+});
+</script>
+</body>
+</html>
